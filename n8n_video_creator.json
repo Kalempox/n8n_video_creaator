@@ -1,0 +1,406 @@
+{
+  "name": "Manim Video Uretim Akisi (CLEAN)",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1856,
+        -48
+      ],
+      "id": "bb6d3f27-8fbc-4c6f-9e65-520ff5917e00",
+      "name": "Start"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://COLAB_LINKI_VE_PORTU_BURAYA_GELECEK/video-yapy",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "code",
+              "value": "={{ $json.code }}"
+            },
+            {
+              "name": "filename",
+              "value": "={{ $json.filename }}"
+            },
+            {
+              "name": "folder_name",
+              "value": "={{ $('folder_name').first().json.project_folder }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 900000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        480,
+        -64
+      ],
+      "id": "e0c669ed-cc90-43fd-adc4-bb3b943d6d5d",
+      "name": "HTTP Request (Render)"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Konu: {{ $json.konu_basligi }}\nTalimat: {{ $json.gorsel_talimat }}\nHedef Süre: {{ $json.tahmini_sure }}\n\nLütfen yukarıdaki talimata uygun Manim kodunu yaz.",
+        "options": {
+          "systemMessage": "Sen uzman bir Python Manim animatörüsün.\nGÖREVİN: Verilen talimatı estetik, okunabilir ve profesyonel bir koda dönüştürmek.\n\n🛑 MİZANPAJ VE TASARIM KURALLARI (KESİN UY):\n1. EKRAN SINIRLARI: Eğer 5'ten fazla madde varsa fontu küçült (font_size=24) veya iki sütun yap.\n2. GÖRSEL ESTETİK: Basit şekil çizme. Şekilleri birleştir (VGroup), dolgu ve renk kullan (fill_opacity, stroke_color). Asla ImageMobject kullanma.\n3. SÜRE YÖNETİMİ: Video Hedef Süre'den kısa olmamalı. self.wait() komutunu cömertçe kullan.\n4. KOD ŞABLONU: Sınıf adı HER ZAMAN: class VideoScene(Scene): olacak. İngilizce değişken isimleri kullan. BulletList yerine BulletedList kullan."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        -32,
+        -64
+      ],
+      "id": "75a0591e-ef0f-4e39-8701-de721b168cb8",
+      "name": "AI Agent (Mühendis)"
+    },
+    {
+      "parameters": {
+        "fileSelector": "/home/node/konu.pdf",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        -1408,
+        -64
+      ],
+      "id": "c31f9f65-2db1-4c2d-83e9-a482388e8305",
+      "name": "Read/Write Files from Disk"
+    },
+    {
+      "parameters": {
+        "model": "llama-3.3-70b-versatile",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        -32,
+        144
+      ],
+      "id": "7cf00153-c696-4705-b98f-755ffc1e114e",
+      "name": "AI Model (Mühendis)",
+      "credentials": {}
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Ekteki PDF dosyasını oku ve sistem talimatlarına göre sahne listesini (JSON) oluştur{{ $json.text }}",
+        "options": {
+          "systemMessage": "Sen ödüllü bir Eğitim Belgeseli Yönetmenisin.\nGÖREVİN: PDF içeriğini analiz edip, izleyiciyi sıkmayan, görsel olarak zengin ve bilgi dolu video sahneleri planlamak.\n\n🛑 İÇERİK KURALLARI:\n1. YÜZEYSEL OLMA: Sadece başlık yazma, detay ekle.\n2. GÖRSEL TARİFİ (ÇOK ÖNEMLİ): Mühendis AI'ya ne çizeceğini detaylı anlat. Şekilleri birleştirme ve dolgu kullanma talimatı ver.\n\nÇIKTI FORMATI (JSON):\n[\n  {\n    \"sahne_id\": 1,\n    \"dosya_adi\": \"sahne_01.mp4\",\n    \"konu_basligi\": \"Enerji Üretimi (ATP)\",\n    \"tahmini_sure\": 20,\n    \"gorsel_talimat\": \"1. Başlık: ENERJİ ÜRETİMİ (Ekranın üstüne). 2. Sol Tarafa Liste: - Oksijenli Solunum\\n- Oksijensiz Solunum\\n- Fermantasyon. 3. Sağ Tarafa Görsel: Bir 'Pil' simgesi çiz. (Bir dikdörtgen ve ucunda küçük bir kare). Pilin içi yeşil dolgu olsun, enerji dolu olduğunu simgelesin.\",\n    \"seslendirme_metni\": \"Canlılar, yaşamsal faaliyetlerini sürdürebilmek için enerjiye ihtiyaç duyar. Bu enerji temel olarak ATP molekülünden sağlanır.\"\n  }\n]"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        -992,
+        -64
+      ],
+      "id": "62db51dd-bee5-4cf2-ab47-18c35a25bcd9",
+      "name": "AI Agent1 (Senarist)"
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        -1200,
+        -64
+      ],
+      "id": "c00f3ace-c230-49fe-bc18-0393040d1ab4",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "amount": "={{ $runIndex === 0 ? 0 : 15 }}"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -240,
+        -64
+      ],
+      "id": "88e97582-f00b-4e23-81bd-e902013f7d8f",
+      "name": "Wait"
+    },
+    {
+      "parameters": {
+        "model": "llama-3.3-70b-versatile",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        -992,
+        160
+      ],
+      "id": "bbd8152e-7c2b-4965-bb1c-7fc16d255e47",
+      "name": "AI Model (Senarist)",
+      "credentials": {}
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://COLAB_LINKI_VE_PORTU_BURAYA_GELECEK/birlestir",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "Folder_name",
+              "value": "={{ $('folder_name').first().json.project_folder }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -368,
+        -256
+      ],
+      "id": "4462437d-a329-485e-ba30-771073a17fe1",
+      "name": "HTTP Request (Birleştir)"
+    },
+    {
+      "parameters": {
+        "jsCode": "const folderName = \"Ders_Anlatimi_\" + Math.floor(Date.now() / 1000);\n\nreturn {\n  json: {\n    project_folder: folderName\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1648,
+        -48
+      ],
+      "id": "7fd867f5-d796-4746-b2d1-491225e969f8",
+      "name": "folder_name"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -528,
+        -64
+      ],
+      "id": "eb9de08f-084e-4bd5-8834-ffe3f57d74e9",
+      "name": "Loop"
+    },
+    {
+      "parameters": {
+        "jsCode": "const inputData = $input.first().json;\nconst aiText = inputData.output || inputData.text || inputData.content || JSON.stringify(inputData);\n\nconst jsonMatch = aiText.match(/\\[\\s*\\{[\\s\\S]*\\}\\s*\\]/);\n\nlet scenes = [];\n\nif (jsonMatch) {\n    try {\n        scenes = JSON.parse(jsonMatch[0]);\n    } catch (e) {\n        console.log(\"Regex Parse Hatası, manuel deneniyor...\");\n    }\n}\n\nif (scenes.length === 0) {\n    try {\n        const cleanJson = aiText\n            .replace(/```json/g, \"\")\n            .replace(/```/g, \"\")\n            .trim();\n        \n        const start = cleanJson.indexOf('[');\n        const end = cleanJson.lastIndexOf(']');\n        if (start !== -1 && end !== -1) {\n            const finalString = cleanJson.substring(start, end + 1);\n            scenes = JSON.parse(finalString);\n        }\n    } catch (e) {\n        return [{ json: { error: \"JSON Listesi Bulunamadı\", raw: aiText } }];\n    }\n}\n\nreturn scenes.map(scene => ({\n    json: scene\n}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -704,
+        -64
+      ],
+      "id": "fcc347b1-f2c3-4339-ade5-da7c9a21c821",
+      "name": "Code (Senaryo Ayıkla)"
+    },
+    {
+      "parameters": {
+        "jsCode": "const inputData = $input.first().json;\nconst aiResponse = inputData.output || inputData.text || inputData.code || \"\";\n\nlet cleanCode = \"\";\nconst codeBlockMatch = aiResponse.match(/```(?:python)?\\s*([\\s\\S]*?)```/);\n\nif (codeBlockMatch) {\n    cleanCode = codeBlockMatch[1];\n} else {\n    cleanCode = aiResponse;\n}\n\ncleanCode = cleanCode.replace(\"from manim import *\", \"\").trim();\ncleanCode = cleanCode.replace(/BulletList/g, \"BulletedList\");\n\nif (cleanCode.includes(\"class \")) {\n    cleanCode = cleanCode.replace(/class\\s+\\w+\\s*\\(Scene\\)/, \"class VideoScene(Scene)\");\n} else {\n    cleanCode = `class VideoScene(Scene):\\n    ${cleanCode}`;\n}\n\nconst finalCode = `from manim import *\\nconfig.disable_caching = True\\nconfig.verbosity = 'ERROR'\\n\\n${cleanCode}`;\n\nconst index = $runIndex + 1;\nconst sira = index < 10 ? \"0\" + index : index;\nconst fileName = `sahne_${sira}.mp4`;\n\nlet folderName = \"Genel_Dersler\";\ntry {\n    folderName = $('folder_name').first().json.project_folder;\n} catch (e) {}\n\nreturn {\n  json: {\n    code: finalCode,\n    filename: fileName,\n    folder_name: folderName\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        304,
+        -64
+      ],
+      "id": "93ef4c19-c6c7-4967-9cec-be961160fd0b",
+      "name": "Code (Paketle/Düzelt)"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "folder_name",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent (Mühendis)": {
+      "main": [
+        [
+          {
+            "node": "Code (Paketle/Düzelt)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request (Render)": {
+      "main": [
+        [
+          {
+            "node": "Loop",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Model (Mühendis)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent (Mühendis)",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent1 (Senarist)": {
+      "main": [
+        [
+          {
+            "node": "Code (Senaryo Ayıkla)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1 (Senarist)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "AI Agent (Mühendis)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Model (Senarist)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1 (Senarist)",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request (Birleştir)": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "folder_name": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request (Birleştir)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code (Senaryo Ayıkla)": {
+      "main": [
+        [
+          {
+            "node": "Loop",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code (Paketle/Düzelt)": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request (Render)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "e9089d70-96d6-4705-9c5e-9847b92813df",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "389b50b0bbbc6b5bb083da3cb58b2bcf90e5a8a3af7c0e0f02adfc122ba97813"
+  },
+  "id": "PAunRhmpdCYTKeSL",
+  "tags": []
+}
